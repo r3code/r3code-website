@@ -21,9 +21,25 @@ interface Props {
 }
 
 const { talk } = Astro.props;
-const { title, venue, year, type, rating, role, videos, slides, abstract, note, teaser } =
-  talk.data;
+const {
+  title,
+  venue,
+  year,
+  type,
+  rating,
+  role,
+  videos,
+  slides,
+  abstract,
+  note,
+  teaser,
+  hideMaterials,
+} = talk.data;
 const { Content } = await render(talk);
+
+// «Материалы» block. hideMaterials (frontmatter) hides it entirely —
+// for talks with nothing published yet (e.g. PerfConf 2026).
+const hasMaterials = videos.length > 0 || slides || abstract || note;
 
 const typeLabel: Record<string, string> = {
   talk: 'Доклад',
@@ -85,7 +101,7 @@ const seoDescription = teaser ?? `${title}. ${venue}. ${year} год.`;
       </div>
 
       {/* === Links block === */}
-      {(videos.length > 0 || slides || abstract || note) ? (
+      {!hideMaterials && hasMaterials ? (
         <aside class="talk-detail__links">
           <h2 class="talk-detail__links-title">Материалы</h2>
 
@@ -133,12 +149,12 @@ const seoDescription = teaser ?? `${title}. ${venue}. ${year} год.`;
             </div>
           )}
         </aside>
-      ) : (
+      ) : !hideMaterials ? (
         <aside class="talk-detail__links talk-detail__links--empty">
           <h2 class="talk-detail__links-title">Материалы</h2>
           <p class="talk-detail__note">Материалы появятся после публикации.</p>
         </aside>
-      )}
+      ) : null}
 
       {/* === CTA: get in touch === */}
       <aside class="talk-detail__cta">

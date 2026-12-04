@@ -335,7 +335,7 @@ export const TOOLS_RESOURCES: ToolGroup[] = [
       {
         icon: '',
         title: 'Инструмент для эффективных 1-на-1',
-        href: 'https://t.me/letitkit/237',
+        href: 'https://github.com/fadeinflames/team-health',
         note: 'для тимлидов',
       },
       {

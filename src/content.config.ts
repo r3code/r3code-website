@@ -56,6 +56,8 @@ const talks = defineCollection({
     abstract: z.string().url().optional(),
     /** Free-form note (extra context, related playlist, etc.). */
     note: z.string().optional(),
+    /** Hide the «Материалы» block on the detail page (e.g. nothing published yet). */
+    hideMaterials: z.boolean().default(false),
     /** Mark as one of the 3 featured talks on the homepage. */
     featured: z.boolean().default(false),
     /** Short teaser for cards (1 sentence). Auto-generated from body if absent. */
