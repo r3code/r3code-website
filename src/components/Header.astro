@@ -1,7 +1,9 @@
 ---
 /**
  * Header — sticky top navigation.
- * Logo (left) + nav links + primary CTA (right).
+ * Brand: avatar photo + name (left), nav links + primary CTA (right).
+ * Avatar reuses the hero portrait (hero-photo-200.webp, square crop) —
+ * same circle, no border/shadow, like .hero__photo.
  * Desktop (>=768px): inline nav links, no burger.
  * Mobile (<768px): nav links collapse into a burger dropdown;
  * the burger button sits to the right of the Telegram CTA.
@@ -19,6 +21,13 @@ const navLinks = [
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="site-header__brand" href={withBase('')} aria-label="Дмитрий Синявский — на главную">
+      <img
+        class="site-header__avatar"
+        src={withBase('images/hero-photo-200.webp')}
+        alt=""
+        width="34"
+        height="34"
+      />
       <span class="site-header__name">Дмитрий Синявский</span>
     </a>
 
@@ -97,12 +106,23 @@ const navLinks = [
 
   .site-header__brand {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
+    gap: 0.55rem;
     font-family: var(--font-sans);
     font-weight: 700;
     font-size: 1.15rem;
     color: var(--color-text);
     text-decoration: none;
+  }
+
+  .site-header__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    flex-shrink: 0;
+    display: block;
   }
 
   .site-header__brand:hover {
@@ -112,6 +132,7 @@ const navLinks = [
 
   .site-header__name {
     color: var(--color-text);
+    white-space: nowrap;
   }
 
   .site-header__nav {
@@ -263,6 +284,10 @@ const navLinks = [
   }
 
   @media (max-width: 767px) {
+    .site-header__inner {
+      gap: 0.75rem;
+    }
+
     .site-header__burger {
       display: inline-flex;
     }
@@ -273,7 +298,32 @@ const navLinks = [
     }
 
     .site-header__brand {
-      font-size: 0.95rem;
+      gap: 0.4rem;
+      font-size: 0.875rem;
+    }
+
+    .site-header__avatar {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  /* Very narrow phones: hide the decorative CTA arrow and tighten gaps
+     so the brand name stays on one line. */
+  @media (max-width: 374px) {
+    .site-header__inner {
+      gap: 0.625rem;
+    }
+
+    .site-header__cta span[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  /* Ultra-narrow (<360px): let the name wrap instead of overflowing. */
+  @media (max-width: 359px) {
+    .site-header__name {
+      white-space: normal;
     }
   }
 </style>
