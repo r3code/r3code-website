@@ -75,10 +75,7 @@ const description =
         {
           page.data.map((item) => (
             <li class="article-item" data-sort-date={item.sortDate}>
-              <div class="article-item__type-row">
-                <span class="article-item__type">Статья</span>
-                <span class="article-item__date">{item.displayDate}</span>
-              </div>
+              <span class="article-item__date">{item.displayDate}</span>
 
               <h2 class="article-item__title">
                 {item.external ? (
@@ -226,32 +223,12 @@ const description =
     box-shadow: 0 2px 8px rgba(0, 102, 255, 0.04);
   }
 
-  .article-item__type-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.6rem;
-    flex-wrap: wrap;
-  }
-
-  .article-item__type {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 600;
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-    border: 1px solid var(--color-accent-border);
-  }
-
   .article-item__date {
+    display: block;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--color-text-muted);
-    margin-left: auto;
+    margin: 0 0 0.6rem;
   }
 
   .article-item__title {
@@ -368,10 +345,6 @@ const description =
   @media (max-width: 540px) {
     .article-item {
       padding: 0.85rem 1rem;
-    }
-
-    .article-item__date {
-      margin-left: 0;
     }
 
     .article-item__open {
