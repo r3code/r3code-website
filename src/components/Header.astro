@@ -1,8 +1,10 @@
 ---
 /**
- * Header — fixed top navigation.
+ * Header — sticky top navigation.
  * Logo (left) + nav links + primary CTA (right).
- * Collapses gracefully on mobile via CSS-only details/summary pattern.
+ * Desktop (>=768px): inline nav links, no burger.
+ * Mobile (<768px): nav links collapse into a burger dropdown;
+ * the burger button sits to the right of the Telegram CTA.
  */
 import { CONTACTS, withBase } from '../consts';
 
@@ -34,10 +36,44 @@ const navLinks = [
       </ul>
     </nav>
 
-    <a class="btn btn--primary site-header__cta" href={CONTACTS.telegramUrl}>
-      <span aria-hidden="true">→</span> Telegram
-    </a>
+    <div class="site-header__actions">
+      <a class="btn btn--primary site-header__cta" href={CONTACTS.telegramUrl}>
+        <span aria-hidden="true">→</span> Telegram
+      </a>
+      <button
+        type="button"
+        class="site-header__burger"
+        aria-expanded="false"
+        aria-controls="site-header-mobile-menu"
+        aria-label="Открыть меню"
+      >
+        <span class="site-header__burger-box" aria-hidden="true">
+          <span class="site-header__burger-line"></span>
+          <span class="site-header__burger-line"></span>
+          <span class="site-header__burger-line"></span>
+        </span>
+      </button>
+    </div>
   </div>
+
+  <nav
+    class="site-header__mobile-menu"
+    id="site-header-mobile-menu"
+    aria-label="Мобильная навигация"
+    hidden
+  >
+    <ul class="site-header__mobile-list">
+      {
+        navLinks.map((link) => (
+          <li>
+            <a href={link.href} class="site-header__mobile-link">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </header>
 
 <style>
@@ -103,24 +139,188 @@ const navLinks = [
     text-decoration: none;
   }
 
+  .site-header__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
   .site-header__cta {
     padding: 0.55rem 1rem;
     font-size: 0.9rem;
+  }
+
+  /* Burger — hidden on desktop, shown on mobile next to the Telegram CTA. */
+  .site-header__burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color var(--t-fast);
+  }
+
+  .site-header__burger:hover {
+    border-color: var(--color-accent);
+  }
+
+  .site-header__burger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .site-header__burger-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 18px;
+    height: 14px;
+  }
+
+  .site-header__burger-line {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-text);
+    transition:
+      transform var(--t-fast),
+      opacity var(--t-fast);
+  }
+
+  /* Hamburger → cross when open. */
+  .site-header__burger[aria-expanded='true'] .site-header__burger-line:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .site-header__burger[aria-expanded='true'] .site-header__burger-line:nth-child(2) {
+    opacity: 0;
+  }
+
+  .site-header__burger[aria-expanded='true'] .site-header__burger-line:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* Mobile dropdown panel, anchored to the bottom edge of the header. */
+  .site-header__mobile-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    padding: 0.25rem 0 0.75rem;
+  }
+
+  .site-header__mobile-menu:not([hidden]) {
+    display: block;
+  }
+
+  .site-header__mobile-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-header__mobile-list li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-header__mobile-link {
+    display: block;
+    padding: 0.85rem 1.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color var(--t-fast),
+      background var(--t-fast);
+  }
+
+  .site-header__mobile-link:hover {
+    color: var(--color-accent);
+    text-decoration: none;
   }
 
   @media (min-width: 768px) {
     .site-header__nav {
       display: block;
     }
+
+    /* Never show the mobile dropdown on desktop, even with stale JS state. */
+    .site-header__mobile-menu {
+      display: none !important;
+    }
   }
 
   @media (max-width: 767px) {
+    .site-header__burger {
+      display: inline-flex;
+    }
+
     .site-header__cta {
       padding: 0.45rem 0.75rem;
       font-size: 0.85rem;
     }
+
     .site-header__brand {
       font-size: 0.95rem;
     }
   }
 </style>
+
+<script>
+  // Burger menu toggle (mobile header). Keeps aria-state on the button
+  // in sync with the [hidden] attribute on the dropdown panel.
+  const header = document.querySelector('.site-header');
+  const burger = document.querySelector('.site-header__burger');
+  const menu = document.getElementById('site-header-mobile-menu');
+
+  const setMenu = (open: boolean) => {
+    if (!burger || !menu) return;
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    if (open) {
+      menu.removeAttribute('hidden');
+    } else {
+      menu.setAttribute('hidden', '');
+    }
+  };
+
+  if (burger && menu) {
+    burger.addEventListener('click', () => {
+      setMenu(burger.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Close after tapping a menu link (covers same-page anchors too).
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) setMenu(false);
+    });
+
+    // Close on Escape.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setMenu(false);
+    });
+
+    // Close on click outside the header.
+    document.addEventListener('click', (event) => {
+      if (header && !header.contains(event.target as Node)) setMenu(false);
+    });
+
+    // Reset when crossing back to the desktop layout.
+    window
+      .matchMedia('(min-width: 768px)')
+      .addEventListener('change', (event) => {
+        if (event.matches) setMenu(false);
+      });
+  }
+</script>
