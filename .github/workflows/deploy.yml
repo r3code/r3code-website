@@ -41,6 +41,9 @@ jobs:
       - name: WCAG AA contrast check
         run: node scripts/check-contrast.mjs
 
+      - name: Homoglyph & invisible-char check
+        run: npm run check:homoglyphs
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
