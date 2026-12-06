@@ -61,7 +61,6 @@ const seoDescription = teaser;
           ))}
         </ul>
 
-        {teaser && <p class="article-detail__teaser">{teaser}</p>}
       </header>
 
       {/* === Body (Markdown) === */}
@@ -153,13 +152,6 @@ const seoDescription = teaser;
     border: 1px solid var(--color-border);
   }
 
-  .article-detail__teaser {
-    font-size: 1.05rem;
-    color: var(--color-text-secondary);
-    margin: 0;
-    line-height: 1.6;
-  }
-
   /* Markdown body */
   .article-detail__body {
     color: var(--color-text-secondary);
@@ -212,6 +204,20 @@ const seoDescription = teaser;
   .article-detail__body :global(strong) {
     color: var(--color-text);
     font-weight: 600;
+  }
+
+  .article-detail__body :global(blockquote) {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-bg-muted);
+    border-radius: 0 4px 4px 0;
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+
+  .article-detail__body :global(blockquote p) {
+    margin: 0;
   }
 
   /* CTA block */
